@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -32,16 +32,16 @@ namespace HospitalManagement.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create(TimeSlotDTO dto)
+        public IActionResult Create([FromBody] TimeSlotDTO dto)
         {
             _service.Add(dto);
             return CreatedAtAction(nameof(GetById), new { id = dto.SlotCode }, dto);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, TimeSlotDTO dto)
+        public IActionResult Update([FromRoute] int id, [FromBody] TimeSlotDTO dto)
         {
-            if (id != dto.SlotCode) return BadRequest();
+            if (id != dto.SlotCode) return BadRequest("SlotCode mismatch.");
             _service.Update(dto);
             return NoContent();
         }

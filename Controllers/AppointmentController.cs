@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,37 +22,100 @@ namespace HospitalManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] AppointmentDTO dto)
-        {
-            var created = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetAll), new { id = created.AppointmentID }, created);
-        }
+public async Task<IActionResult> Create([FromBody] AppointmentDTO dto)
+{
+    if (!ModelState.IsValid)
+        return BadRequest(ModelState);
+    try
+    {
+        var created = await _service.CreateAsync(dto);
+        if (created == null)
+            return BadRequest("Appointment could not be created.");
+        return CreatedAtAction(nameof(GetAll), new { id = created.AppointmentID }, created);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] AppointmentDTO dto)
-        {
-            var updated = await _service.UpdateAsync(id, dto);
-            return updated == null ? NotFound() : Ok(updated);
-        }
+public async Task<IActionResult> Update(int id, [FromBody] AppointmentDTO dto)
+{
+    if (!ModelState.IsValid)
+        return BadRequest(ModelState);
+    try
+    {
+        var updated = await _service.UpdateAsync(id, dto);
+        if (updated == null)
+            return NotFound();
+        return Ok(updated);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var deleted = await _service.DeleteAsync(id);
-            return deleted ? NoContent() : NotFound();
-        }
+public async Task<IActionResult> Delete(int id)
+{
+    try
+    {
+        var deleted = await _service.DeleteAsync(id);
+        return deleted ? NoContent() : NotFound();
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
         [HttpGet("doctor/{doctorId}")]
-        public async Task<IActionResult> GetByDoctor(int doctorId) =>
-            Ok(await _service.GetByDoctorIdAsync(doctorId));
+public async Task<IActionResult> GetByDoctor(int doctorId)
+{
+    try
+    {
+        var result = await _service.GetByDoctorIdAsync(doctorId);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
         [HttpGet("upcoming/{phoneNumber}")]
-        public async Task<IActionResult> GetUpcoming(int phoneNumber) =>
-            Ok(await _service.GetUpcomingByPatientAsync(phoneNumber));
+public async Task<IActionResult> GetUpcoming(int phoneNumber)
+{
+    try
+    {
+        var result = await _service.GetUpcomingByPatientAsync(phoneNumber);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
         [HttpGet]
-        public async Task<IActionResult> GetAll() =>
-            Ok(await _service.GetAllAsync());
+public async Task<IActionResult> GetAll()
+{
+    try
+    {
+        var result = await _service.GetAllAsync();
+        return Ok(result);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
     }
 }
 

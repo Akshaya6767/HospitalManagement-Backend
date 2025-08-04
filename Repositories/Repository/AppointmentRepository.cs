@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,7 +28,8 @@ namespace HospitalManagement.Repositories.Repository
             public async Task<Appointment?> UpdateAsync(int id, Appointment updated)
             {
                 var existing = await _context.Appointments.FindAsync(id);
-                if (existing == null) return null;
+                if (existing == null)
+                    return null;
 
                 existing.AppointmentDate = updated.AppointmentDate;
                 existing.Slot = updated.Slot;
@@ -36,7 +37,6 @@ namespace HospitalManagement.Repositories.Repository
                 existing.ConsultationVenue = updated.ConsultationVenue;
                 existing.Concern = updated.Concern;
                 existing.Status = updated.Status;
-
                 await _context.SaveChangesAsync();
                 return existing;
             }

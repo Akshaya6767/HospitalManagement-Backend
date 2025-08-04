@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using HospitalManagement.DTOs;
 using HospitalManagement.Models;
@@ -71,32 +71,25 @@ namespace HospitalManagement.Services.Service
 
         public async Task UpdateMedicalHistoryAsync(MedicalHistoryDTO medicalHistorydto)
         {
+            var medicalHistory = await _medicalHistoryRepository.GetMedicalHistoryByIdAsync(historyID);
+            if (medicalHistory == null)
+            {
+                throw new KeyNotFoundException("Medical history not found");
+            }
+
             var patient = await _patientProfileRepository.GetPatientProfileByIdAsync(medicalHistorydto.PatientID);
             if (patient == null)
             {
                 throw new Exception("Patient not found");
             }
 
-            var medicalHistory = new MedicalHistory
-            {
-                HistoryID = medicalHistorydto.HistoryID,
-                PatientID = medicalHistorydto.PatientID,
-                Diagnosis = medicalHistorydto.Diagnosis,
-                Treatment = medicalHistorydto.Treatment,
-                DateOfVisit = medicalHistorydto.DateOfVisit,
-                PatientName = patient.PatientName,
-                Age = patient.Age,
-                PatientProfile = patient
-            };
+            medicalHistory.Diagnosis = medicalHistorydto.Diagnosis;
+            medicalHistory.Treatment = medicalHistorydto.Treatment;
+            medicalHistory.DateOfVisit = medicalHistorydto.DateOfVisit;
+            medicalHistory.PatientName = patient.PatientName;
+            medicalHistory.Age = patient.Age;
 
             await _medicalHistoryRepository.UpdateMedicalHistoryAsync(medicalHistory);
         }
-
-        public Task UpdateMedicalHistoryAsync(int historyID, [FromBody] MedicalHistoryDTO medicalHistorydto)
-        {
-            throw new NotImplementedException();
-        }
     }
 }
-
-

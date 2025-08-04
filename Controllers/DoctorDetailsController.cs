@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -66,24 +66,25 @@ namespace HospitalSystem.Controllers
         }
 
         [HttpPut("{doctorId}")]
-        public async Task<IActionResult> UpdateDoctorDetailAsync(int doctorId, [FromBody] DoctorDetail doctorDetail)
-        {
-            // Validate doctorId
-            if (doctorId != doctorDetail.DoctorId)
-            {
-                return BadRequest("The doctorId does not match the DoctorID in the provided details.");
-            }
-
-            try
-            {
-                await _doctorDetailsService.UpdateDoctorDetailAsync(doctorId, doctorDetail);
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                // Log the exception (optional)
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
+public async Task<IActionResult> UpdateDoctorDetailAsync([FromRoute] int doctorId, [FromBody] DoctorDetail doctorDetail)
+{
+    if (doctorId != doctorDetail.DoctorId)
+    {
+        return BadRequest("The doctorId does not match the DoctorID in the provided details.");
+    }
+    try
+    {
+        await _doctorDetailsService.UpdateDoctorDetailAsync(doctorId, doctorDetail);
+        return NoContent();
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound();
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
     }
 }

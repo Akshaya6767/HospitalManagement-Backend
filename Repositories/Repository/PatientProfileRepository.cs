@@ -1,4 +1,4 @@
-﻿using HospitalManagement;
+using HospitalManagement;
 using HospitalManagement.DTOs;
 using HospitalManagement.Models;
 using HospitalManagement.Repositories.Interface;
@@ -44,25 +44,11 @@ namespace HospitalManagement.Repositories.Repository
             }
         }
 
-        public Task UpdatePatientProfileAsync(int PatientID, PatientProfile patientProfile)
+        public async Task UpdatePatientProfileAsync(int PatientID, PatientProfile patientProfile)
         {
-            var existingPatientProfile = _context.PatientProfiles.Find(PatientID);
-            if (existingPatientProfile != null)
-            {
-                existingPatientProfile.PatientName = patientProfile.PatientName;
-                existingPatientProfile.Address = patientProfile.Address;
-                existingPatientProfile.DateOfBirth = patientProfile.DateOfBirth;
-                existingPatientProfile.PhoneNumber = patientProfile.PhoneNumber;
-                existingPatientProfile.Gender = patientProfile.Gender;
-                _context.PatientProfiles.Update(existingPatientProfile);
-                _context.SaveChanges();
-                return Task.FromResult(existingPatientProfile);
-            }
-            else
-            {
-                throw new KeyNotFoundException("Patient Profile not found.");
-            }
-        
+            var existingPatientProfile = _context.PatientProfiles.FirstOrDefault(p => p.PatientID == PatientID);
+            if (existingPatientProfile == null)
+                throw new KeyNotFoundException($"Patient profile with ID {PatientID} not found.");
         }
         
 

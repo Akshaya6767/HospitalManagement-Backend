@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using HospitalManagement.DTOs;
 using HospitalManagement.Models;
@@ -19,7 +19,7 @@ namespace HospitalManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<MedicalHistoryDTO>> PostMedicalHistory(MedicalHistoryDTO dto)
+        public async Task<ActionResult<MedicalHistoryDTO>> PostMedicalHistory([FromBody] MedicalHistoryDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -58,18 +58,22 @@ namespace HospitalManagement.Controllers
 
         
         [HttpPut("{historyID}")]
-        public async Task<IActionResult> UpdateMedicalHistory(int historyID, [FromBody] MedicalHistoryDTO medicalHistorydto)
-        {
-            try
-            {
-                await _medicalHistoryService.UpdateMedicalHistoryAsync(historyID, medicalHistorydto);
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                return BadRequest($"Error updating medical history: {ex.Message}");
-            }
-        }
+public async Task<IActionResult> UpdateMedicalHistory([FromRoute] int historyID, [FromBody] MedicalHistoryDTO medicalHistorydto)
+{
+    try
+    {
+        await _medicalHistoryService.UpdateMedicalHistoryAsync(historyID, medicalHistorydto);
+        return NoContent();
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound();
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
 
     }
 }

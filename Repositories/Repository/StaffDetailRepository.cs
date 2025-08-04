@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HospitalManagement.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,12 +34,12 @@ namespace HospitalManagement.Repositories
         public async Task<StaffDetail?> UpdateAsync(int id, StaffDetail staff)
         {
             var existing = await _context.StaffDetails.FindAsync(id);
-            if (existing == null) return null;
+            if (existing == null)
+                return null;
 
             existing.StaffName = staff.StaffName;
             existing.Designation = staff.Designation;
             existing.StaffPhoneNumber = staff.StaffPhoneNumber;
-
             await _context.SaveChangesAsync();
             return existing;
         }

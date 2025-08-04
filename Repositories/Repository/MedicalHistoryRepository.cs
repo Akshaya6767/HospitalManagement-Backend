@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using HospitalManagement.DTOs;
@@ -41,14 +41,15 @@ namespace HospitalManagement.Repositories.Repository
 
         public async Task UpdateMedicalHistoryAsync(MedicalHistory medicalHistory)
         {
-            _context.Entry(medicalHistory).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-        }
+            var existing = await _context.MedicalHistories.FindAsync(medicalHistory.HistoryID);
+            if (existing == null)
+                throw new KeyNotFoundException($"Medical history with ID {medicalHistory.HistoryID} not found.");
 
-        public Task UpdateMedicalHistoryAsync(MedicalHistoryDTO medicalHistorydto)
-        {
-            throw new NotImplementedException();
+            existing.Diagnosis = medicalHistory.Diagnosis;
+            existing.Treatment = medicalHistory.Treatment;
+            existing.DateOfVisit = medicalHistory.DateOfVisit;
+            existing.PatientID = medicalHistory.PatientID;
+            await _context.SaveChangesAsync();
         }
     }
 }
-

@@ -1,4 +1,4 @@
-﻿using HospitalManagement.Models;
+using HospitalManagement.Models;
 using HospitalManagement.Repositories.Interface;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +19,18 @@ namespace HospitalManagement.Repositories
 
         public void Add(TimeSlot timeSlot) => _context.TimeSlots.Add(timeSlot);
 
-        public void Update(TimeSlot timeSlot) => _context.TimeSlots.Update(timeSlot);
+        public void Update(TimeSlot timeSlot)
+{
+    var existing = _context.TimeSlots.Find(timeSlot.SlotCode);
+    if (existing == null)
+        throw new KeyNotFoundException($"TimeSlot with code {timeSlot.SlotCode} not found.");
+
+    existing.StartTime = timeSlot.StartTime;
+    existing.EndTime = timeSlot.EndTime;
+    existing.IsAvailable = timeSlot.IsAvailable;
+    _context.TimeSlots.Update(existing);
+    _context.SaveChanges();
+}
 
         public void Delete(int id)
         {

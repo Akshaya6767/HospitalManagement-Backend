@@ -1,4 +1,4 @@
-﻿using HospitalManagement.Models;
+using HospitalManagement.Models;
 using HospitalManagement.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,20 +38,20 @@ namespace HospitalManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] StaffDetail staff)
-        {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            var created = await _service.AddAsync(staff);
-            return CreatedAtAction(nameof(Search), new { id = created.StaffID }, created);
-        }
+public async Task<IActionResult> Create([FromBody] StaffDetail staff)
+{
+    if (!ModelState.IsValid) return BadRequest(ModelState);
+    var created = await _service.AddAsync(staff);
+    return CreatedAtAction(nameof(Search), new { id = created.StaffID }, created);
+}
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] StaffDetail staff)
-        {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            var updated = await _service.UpdateAsync(id, staff);
-            return updated == null ? NotFound() : Ok(updated);
-        }
+public async Task<IActionResult> Update([FromRoute] int id, [FromBody] StaffDetail staff)
+{
+    if (!ModelState.IsValid) return BadRequest(ModelState);
+    var updated = await _service.UpdateAsync(id, staff);
+    return updated == null ? NotFound() : Ok(updated);
+}
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)

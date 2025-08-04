@@ -1,4 +1,4 @@
-﻿using HospitalManagement.DTOs;
+using HospitalManagement.DTOs;
 using HospitalManagement.Models;
 using HospitalManagement.Repositories.Interface;
 using HospitalManagement.Services.Interface;
@@ -43,19 +43,15 @@ namespace HospitalManagement.Services.Service
 
         public async Task UpdatePatientProfileAsync(int PatientID, PatientProfileDTO patientProfiledto)
         {
-            var updatepp= new PatientProfile
-            {
-                PatientName = patientProfiledto.PatientName,
-                Address = patientProfiledto.Address,
-                DateOfBirth = patientProfiledto.DateOfBirth,
-                PhoneNumber = patientProfiledto.PhoneNumber,
-                Gender = patientProfiledto.Gender,
-                
-            };
+            var existing = await _patientProfileRepository.GetPatientProfileByIdAsync(PatientID);
+            if (existing == null)
+                throw new KeyNotFoundException($"Patient profile with ID {PatientID} not found.");
 
-            updatepp.SetDateOfBirth(patientProfiledto.DateOfBirth);
-            await _patientProfileRepository.UpdatePatientProfileAsync(PatientID, updatepp);
+            existing.PatientName = patientProfiledto.PatientName;
+            existing.Gender = patientProfiledto.Gender;
+            existing.PhoneNumber = patientProfiledto.PhoneNumber;
+            existing.SetDateOfBirth(patientProfiledto.DateOfBirth);
+            await _patientProfileRepository.UpdatePatientProfileAsync(PatientID, existing);
         }
-       
     }
 }

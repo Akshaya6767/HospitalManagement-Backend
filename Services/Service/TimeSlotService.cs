@@ -1,4 +1,4 @@
-﻿using HospitalManagement.DTOs;
+using HospitalManagement.DTOs;
 using HospitalManagement.Models;
 using HospitalManagement.Repositories.Interface;
 using HospitalManagement.Services.Interface;
@@ -48,11 +48,13 @@ namespace HospitalManagement.Services.Service
 
         public void Update(TimeSlotDTO dto)
         {
-            var ts = new TimeSlot
-            {
-                SlotCode = dto.SlotCode,
-                Slot = dto.Slot
-            };
+            var ts = _repository.GetById(dto.SlotCode);
+            if (ts == null) 
+                throw new KeyNotFoundException("Time slot not found");
+
+            ts.StartTime = dto.StartTime;
+            ts.EndTime = dto.EndTime;
+            ts.IsAvailable = dto.IsAvailable;
             _repository.Update(ts);
             _repository.Save();
         }

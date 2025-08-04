@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,7 +23,7 @@ namespace HospitalManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<PatientProfile>> PostPatientProfile(PatientProfileDTO patientProfiledto)
+        public async Task<ActionResult<PatientProfile>> PostPatientProfile([FromBody] PatientProfileDTO patientProfiledto)
         {
             var createdPatientProfile = await _patientProfileService.AddPatientProfileAsync(patientProfiledto);
 
@@ -69,26 +69,52 @@ namespace HospitalManagement.Controllers
         
 
         [HttpPut("{PatientID}")]
-        public async Task<ActionResult> GetPatientProfileByIdAsync(int patientID, PatientProfileDTO patientProfiledto)
+public async Task<IActionResult> UpdatePatientProfileAsync([FromRoute] int PatientID, [FromBody] PatientProfileDTO patientProfiledto)
+{
+    if (PatientID != patientProfiledto.PatientID)
+    {
+        return BadRequest("Patient ID mismatch.");
+    }
+    try
+    {
+        await _patientProfileService.UpdatePatientProfileAsync(PatientID, patientProfiledto);
+        return NoContent();
+    }
+    catch (KeyNotFoundException)
+    {
+        return NotFound();
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] PatientRegistrationDTO registrationDto)
         {
-            if (patientID != patientProfiledto.PatientID)
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var existing = await _patientProfileService.GetPatientProfileByPhoneNumberAsync(registrationDto.PhoneNumber);
+            if (existing != null)
+                return Conflict("A patient with this phone number already exists.");
+
+            var newProfile = new PatientProfileDTO
             {
-                return BadRequest("Patient ID mismatch.");
-            }
-            try
-            {
-                await _patientProfileService.UpdatePatientProfileAsync(patientID, patientProfiledto);
-                
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound();
-            }
-            return BadRequest("Error updating patient profile");
-            
+                Name = registrationDto.Name,
+                Address = registrationDto.PatientAddress,
+                DateOfBirth = registrationDto.DOB,
+                PhoneNumber = registrationDto.PhoneNumber,
+                Gender = registrationDto.Gender,
+                BloodGroup = null // Optional, not in registration
+            };
+
+            var created = await _patientProfileService.AddPatientProfileAsync(newProfile);
+            if (created == null)
+                return StatusCode(500, "Could not create patient profile.");
+
+            return CreatedAtAction(nameof(GetPatientProfileByIdAsync), new { PatientID = created.PatientID }, created);
         }
-
-
-
     }
 }

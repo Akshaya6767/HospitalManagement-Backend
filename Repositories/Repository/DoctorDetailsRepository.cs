@@ -1,4 +1,4 @@
-﻿using HospitalManagement.Models;
+using HospitalManagement.Models;
 using HospitalManagement.Repositories.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -44,13 +44,16 @@ namespace HospitalManagement.Repositories.Repository
 
         public async Task UpdateDoctorDetailAsync(int doctorId, DoctorDetail doctorDetail)
         {
-            // Validate doctorId
-            if (doctorId != doctorDetail.DoctorId)
-            {
-                throw new ArgumentException("The doctorId does not match the DoctorID in the provided details.");
-            }
+            var existing = await _context.DoctorDetails.FindAsync(doctorId);
+            if (existing == null)
+                throw new KeyNotFoundException($"Doctor with ID {doctorId} not found.");
 
-            _context.Entry(doctorDetail).State = EntityState.Modified;
+            existing.Name = doctorDetail.Name;
+            existing.Specialization = doctorDetail.Specialization;
+            existing.PhoneNumber = doctorDetail.PhoneNumber;
+            existing.Email = doctorDetail.Email;
+            existing.Gender = doctorDetail.Gender;
+            existing.YearsOfExperience = doctorDetail.YearsOfExperience;
             await _context.SaveChangesAsync();
         }
 
